@@ -19,6 +19,11 @@ function restaurant_page($pdo, $id)
         return;
     }
 
+    if (!isset($_SESSION['viewed'][$id])) {
+        log_event($pdo, $id, 'view');
+        $_SESSION['viewed'][$id] = true;
+    }
+
     view('restaurant', [
         'title' => $restaurant['place_name'],
         'restaurant' => $restaurant,

@@ -10,6 +10,8 @@ require __DIR__ . '/../app/models/user_model.php';
 require __DIR__ . '/../app/controllers/auth_controller.php';
 require __DIR__ . '/../app/controllers/admin_controller.php';
 require __DIR__ . '/../app/models/admin_model.php';
+require __DIR__ . '/../app/models/event_model.php';
+require __DIR__ . '/../app/controllers/event_controller.php';
 
 session_start();
 date_default_timezone_set('Asia/Hebron');
@@ -109,6 +111,10 @@ if ($path == '' || $path == '/restaurants') {
     edit_occasion_submit($pdo, (int) $match[1]);
 } elseif (preg_match('#^/admin/delete-occasion/(\d+)$#', $path, $match) && $method == 'POST') {
     delete_occasion_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/event/call/(\d+)$#', $path, $match) && $method == 'POST') {
+    event_submit($pdo, (int) $match[1], 'call');
+} elseif (preg_match('#^/event/map/(\d+)$#', $path, $match) && $method == 'POST') {
+    event_submit($pdo, (int) $match[1], 'map');
 } else {
     not_found();
 }

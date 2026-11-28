@@ -15,9 +15,9 @@
 
 <p>
     <?php if ($restaurant['phone_number']): ?>
-        <a href="tel:<?= e($restaurant['phone_number']) ?>"><?= e($restaurant['phone_number']) ?></a> ·
+        <a href="tel:<?= e($restaurant['phone_number']) ?>" onclick="navigator.sendBeacon('<?= url('/event/call/' . $restaurant['place_id']) ?>')"><?= e($restaurant['phone_number']) ?></a> ·
     <?php endif; ?>
-    <a href="https://www.google.com/maps?q=<?= e($restaurant['latitude']) ?>,<?= e($restaurant['longitude']) ?>" target="_blank">الخريطة</a>
+        <a href="https://www.google.com/maps?q=<?= e($restaurant['latitude']) ?>,<?= e($restaurant['longitude']) ?>" target="_blank" onclick="navigator.sendBeacon('<?= url('/event/map/' . $restaurant['place_id']) ?>')">الخريطة</a>
 </p>
 
 <h2 class="h5 mt-4">ساعات العمل</h2>

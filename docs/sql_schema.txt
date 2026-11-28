@@ -134,3 +134,11 @@ CREATE TABLE review_report (
   FOREIGN KEY (review_id) REFERENCES review(review_id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES app_user(user_id) ON DELETE CASCADE
 );
+
+CREATE TABLE place_event (
+  event_id   INT AUTO_INCREMENT PRIMARY KEY,
+  place_id   INT NOT NULL,
+  event_type ENUM('view', 'call', 'map') NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (place_id) REFERENCES place(place_id) ON DELETE CASCADE
+);
