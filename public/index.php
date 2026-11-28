@@ -93,6 +93,22 @@ if ($path == '' || $path == '/restaurants') {
     change_role_submit($pdo, (int) $match[1]);
 } elseif (preg_match('#^/admin/block-user/(\d+)$#', $path, $match) && $method == 'POST') {
     block_user_submit($pdo, (int) $match[1]);
+} elseif ($path == '/admin/areas' && $method == 'GET') {
+    areas_page($pdo);
+} elseif ($path == '/admin/areas' && $method == 'POST') {
+    add_area_submit($pdo);
+} elseif (preg_match('#^/admin/edit-area/(\d+)$#', $path, $match) && $method == 'POST') {
+    edit_area_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/admin/delete-area/(\d+)$#', $path, $match) && $method == 'POST') {
+    delete_area_submit($pdo, (int) $match[1]);
+} elseif ($path == '/admin/occasions' && $method == 'GET') {
+    occasions_page($pdo);
+} elseif ($path == '/admin/occasions' && $method == 'POST') {
+    add_occasion_submit($pdo);
+} elseif (preg_match('#^/admin/edit-occasion/(\d+)$#', $path, $match) && $method == 'POST') {
+    edit_occasion_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/admin/delete-occasion/(\d+)$#', $path, $match) && $method == 'POST') {
+    delete_occasion_submit($pdo, (int) $match[1]);
 } else {
     not_found();
 }

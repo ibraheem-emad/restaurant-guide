@@ -7,16 +7,23 @@ function admin_page()
     view('admin_home', ['title' => 'لوحة التحكم']);
 }
 
+function show_add_form($pdo, $error)
+{
+    view('admin_add_restaurant', [
+        'title' => 'إضافة مطعم',
+        'error' => $error,
+        'categories' => get_categories($pdo),
+        'attributes' => get_attributes($pdo),
+        'areas' => get_areas($pdo),
+        'occasions' => get_occasions($pdo),
+    ]);
+}
+
 function add_restaurant_page($pdo)
 {
     require_role('admin');
 
-    view('admin_add_restaurant', [
-        'title' => 'إضافة مطعم',
-        'error' => '',
-        'categories' => get_categories($pdo),
-        'attributes' => get_attributes($pdo),
-    ]);
+    show_add_form($pdo, '');
 }
 
 function add_restaurant_submit($pdo)
@@ -30,6 +37,11 @@ function add_restaurant_submit($pdo)
     $price_range = $_POST['price_range'];
     $status = $_POST['status'];
 
+    $area_id = $_POST['area_id'];
+    if ($area_id == '') {
+        $area_id = null;
+    }
+
     $error = '';
 
     if ($name == '') {
@@ -39,16 +51,11 @@ function add_restaurant_submit($pdo)
     }
 
     if ($error != '') {
-        view('admin_add_restaurant', [
-            'title' => 'إضافة مطعم',
-            'error' => $error,
-            'categories' => get_categories($pdo),
-            'attributes' => get_attributes($pdo),
-        ]);
+        show_add_form($pdo, $error);
         return;
     }
 
-    $place_id = create_restaurant($pdo, $name, $phone, $latitude, $longitude, $price_range, $status);
+    $place_id = create_restaurant($pdo, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id);
 
     if (isset($_POST['categories'])) {
         foreach ($_POST['categories'] as $category_id) {
@@ -59,6 +66,12 @@ function add_restaurant_submit($pdo)
     if (isset($_POST['attributes'])) {
         foreach ($_POST['attributes'] as $attribute_id) {
             add_restaurant_attribute($pdo, $place_id, $attribute_id);
+        }
+    }
+
+    if (isset($_POST['occasions'])) {
+        foreach ($_POST['occasions'] as $occasion_id) {
+            add_restaurant_occasion($pdo, $place_id, $occasion_id);
         }
     }
 
@@ -94,6 +107,9 @@ function show_edit_form($pdo, $restaurant, $error)
         'checked_categories' => get_restaurant_category_ids($pdo, $id),
         'checked_attributes' => get_restaurant_attribute_ids($pdo, $id),
         'hours' => get_hours($pdo, $id),
+        'areas' => get_areas($pdo),
+        'occasions' => get_occasions($pdo),
+        'checked_occasions' => get_restaurant_occasion_ids($pdo, $id),
     ]);
 }
 
@@ -126,6 +142,10 @@ function edit_restaurant_submit($pdo, $id)
     $longitude = trim($_POST['longitude']);
     $price_range = $_POST['price_range'];
     $status = $_POST['status'];
+    $area_id = $_POST['area_id'];
+    if ($area_id == '') {
+        $area_id = null;
+    }
 
     $error = '';
 
@@ -140,7 +160,7 @@ function edit_restaurant_submit($pdo, $id)
         return;
     }
 
-    update_restaurant($pdo, $id, $name, $phone, $latitude, $longitude, $price_range, $status);
+    update_restaurant($pdo, $id, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id);
 
     clear_restaurant_categories($pdo, $id);
     if (isset($_POST['categories'])) {
@@ -153,6 +173,13 @@ function edit_restaurant_submit($pdo, $id)
     if (isset($_POST['attributes'])) {
         foreach ($_POST['attributes'] as $attribute_id) {
             add_restaurant_attribute($pdo, $id, $attribute_id);
+        }
+    }
+
+    clear_restaurant_occasions($pdo, $id);
+    if (isset($_POST['occasions'])) {
+        foreach ($_POST['occasions'] as $occasion_id) {
+            add_restaurant_occasion($pdo, $id, $occasion_id);
         }
     }
 
@@ -699,4 +726,150 @@ function create_owner_submit($pdo)
     set_restaurant_owner($pdo, $place_id, $user_id);
 
     redirect('/admin/users?saved=1');
+}
+
+function show_areas_page($pdo, $error)
+{
+    view('admin_areas', [
+        'title' => 'المناطق',
+        'error' => $error,
+        'areas' => get_areas($pdo),
+    ]);
+}
+
+function areas_page($pdo)
+{
+    require_role('admin');
+
+    show_areas_page($pdo, '');
+}
+
+function add_area_submit($pdo)
+{
+    require_role('admin');
+
+    $name = trim($_POST['area_name']);
+
+    $error = '';
+
+    if ($name == '') {
+        $error = 'الاسم مطلوب.';
+    } elseif (area_name_taken($pdo, $name, 0)) {
+        $error = 'هذه المنطقة موجودة من قبل.';
+    }
+
+    if ($error != '') {
+        show_areas_page($pdo, $error);
+        return;
+    }
+
+    add_area($pdo, $name);
+
+    redirect('/admin/areas?saved=1');
+}
+
+function edit_area_submit($pdo, $id)
+{
+    require_role('admin');
+
+    $name = trim($_POST['area_name']);
+
+    $error = '';
+
+    if ($name == '') {
+        $error = 'الاسم مطلوب.';
+    } elseif (area_name_taken($pdo, $name, $id)) {
+        $error = 'هذه المنطقة موجودة من قبل.';
+    }
+
+    if ($error != '') {
+        show_areas_page($pdo, $error);
+        return;
+    }
+
+    update_area($pdo, $id, $name);
+
+    redirect('/admin/areas?saved=1');
+}
+
+function delete_area_submit($pdo, $id)
+{
+    require_role('admin');
+
+    delete_area($pdo, $id);
+
+    redirect('/admin/areas?deleted=1');
+}
+
+function show_occasions_page($pdo, $error)
+{
+    view('admin_occasions', [
+        'title' => 'المناسبات',
+        'error' => $error,
+        'occasions' => get_occasions($pdo),
+    ]);
+}
+
+function occasions_page($pdo)
+{
+    require_role('admin');
+
+    show_occasions_page($pdo, '');
+}
+
+function add_occasion_submit($pdo)
+{
+    require_role('admin');
+
+    $name = trim($_POST['occasion_name']);
+
+    $error = '';
+
+    if ($name == '') {
+        $error = 'الاسم مطلوب.';
+    } elseif (occasion_name_taken($pdo, $name, 0)) {
+        $error = 'هذه المناسبة موجودة من قبل.';
+    }
+
+    if ($error != '') {
+        show_occasions_page($pdo, $error);
+        return;
+    }
+
+    add_occasion($pdo, $name);
+
+    redirect('/admin/occasions?saved=1');
+}
+
+function edit_occasion_submit($pdo, $id)
+{
+    require_role('admin');
+
+    $name = trim($_POST['occasion_name']);
+
+    $error = '';
+
+    if ($name == '') {
+        $error = 'الاسم مطلوب.';
+    } elseif (occasion_name_taken($pdo, $name, $id)) {
+        $error = 'هذه المناسبة موجودة من قبل.';
+    }
+
+    if ($error != '') {
+        show_occasions_page($pdo, $error);
+        return;
+    }
+
+    update_occasion($pdo, $id, $name);
+
+    redirect('/admin/occasions?saved=1');
+}
+
+function delete_occasion_submit($pdo, $id)
+{
+    require_role('admin');
+
+    delete_occasion($pdo, $id);
+
+    redirect('/admin/occasions?deleted=1');
 }

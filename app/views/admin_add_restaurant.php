@@ -36,6 +36,16 @@
     </div>
 
     <div class="mb-3">
+        <label class="form-label" for="area_id">المنطقة</label>
+        <select class="form-select" id="area_id" name="area_id">
+            <option value="">بدون منطقة</option>
+            <?php foreach ($areas as $area): ?>
+                <option value="<?= $area['area_id'] ?>"><?= e($area['area_name']) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
+    <div class="mb-3">
         <div class="form-label">التصنيفات</div>
         <?php foreach ($categories as $category): ?>
             <label class="me-3">
@@ -51,6 +61,16 @@
             <label class="me-3">
                 <input type="checkbox" name="attributes[]" value="<?= $attribute['attribute_id'] ?>">
                 <?= e($attribute['attribute_name']) ?>
+            </label>
+        <?php endforeach; ?>
+    </div>
+
+    <div class="mb-3">
+        <div class="form-label">المناسبات</div>
+        <?php foreach ($occasions as $occasion): ?>
+            <label class="me-3">
+                <input type="checkbox" name="occasions[]" value="<?= $occasion['occasion_id'] ?>">
+                <?= e($occasion['occasion_name']) ?>
             </label>
         <?php endforeach; ?>
     </div>

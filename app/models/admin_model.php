@@ -10,10 +10,10 @@ function get_attributes($pdo)
     return $pdo->query("SELECT * FROM attribute ORDER BY attribute_name")->fetchAll();
 }
 
-function create_restaurant($pdo, $name, $phone, $latitude, $longitude, $price_range, $status)
+function create_restaurant($pdo, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id)
 {
-    $stmt = $pdo->prepare("INSERT INTO place (place_name, phone_number, latitude, longitude, price_range, status) VALUES (?, ?, ?, ?, ?, ?)");
-    $stmt->execute([$name, $phone, $latitude, $longitude, $price_range, $status]);
+    $stmt = $pdo->prepare("INSERT INTO place (place_name, phone_number, latitude, longitude, price_range, status, area_id) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    $stmt->execute([$name, $phone, $latitude, $longitude, $price_range, $status, $area_id]);
 
     return $pdo->lastInsertId();
 }
@@ -62,10 +62,10 @@ function get_restaurant_attribute_ids($pdo, $id)
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
 
-function update_restaurant($pdo, $id, $name, $phone, $latitude, $longitude, $price_range, $status)
+function update_restaurant($pdo, $id, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id)
 {
-    $stmt = $pdo->prepare("UPDATE place SET place_name = ?, phone_number = ?, latitude = ?, longitude = ?, price_range = ?, status = ? WHERE place_id = ?");
-    $stmt->execute([$name, $phone, $latitude, $longitude, $price_range, $status, $id]);
+    $stmt = $pdo->prepare("UPDATE place SET place_name = ?, phone_number = ?, latitude = ?, longitude = ?, price_range = ?, status = ?, area_id = ? WHERE place_id = ?");
+    $stmt->execute([$name, $phone, $latitude, $longitude, $price_range, $status, $area_id, $id]);
 }
 
 function clear_restaurant_categories($pdo, $id)
@@ -280,4 +280,83 @@ function set_restaurant_owner($pdo, $place_id, $user_id)
 {
     $stmt = $pdo->prepare("UPDATE place SET owner_id = ? WHERE place_id = ?");
     $stmt->execute([$user_id, $place_id]);
+}
+
+function get_areas($pdo)
+{
+    return $pdo->query("SELECT * FROM area ORDER BY area_name")->fetchAll();
+}
+
+function add_area($pdo, $name)
+{
+    $stmt = $pdo->prepare("INSERT INTO area (area_name) VALUES (?)");
+    $stmt->execute([$name]);
+}
+
+function update_area($pdo, $id, $name)
+{
+    $stmt = $pdo->prepare("UPDATE area SET area_name = ? WHERE area_id = ?");
+    $stmt->execute([$name, $id]);
+}
+
+function delete_area($pdo, $id)
+{
+    $stmt = $pdo->prepare("DELETE FROM area WHERE area_id = ?");
+    $stmt->execute([$id]);
+}
+
+function area_name_taken($pdo, $name, $id)
+{
+    $stmt = $pdo->prepare("SELECT area_id FROM area WHERE area_name = ? AND area_id != ?");
+    $stmt->execute([$name, $id]);
+    return $stmt->fetch();
+}
+
+function get_occasions($pdo)
+{
+    return $pdo->query("SELECT * FROM occasion ORDER BY occasion_name")->fetchAll();
+}
+
+function add_occasion($pdo, $name)
+{
+    $stmt = $pdo->prepare("INSERT INTO occasion (occasion_name) VALUES (?)");
+    $stmt->execute([$name]);
+}
+
+function update_occasion($pdo, $id, $name)
+{
+    $stmt = $pdo->prepare("UPDATE occasion SET occasion_name = ? WHERE occasion_id = ?");
+    $stmt->execute([$name, $id]);
+}
+
+function delete_occasion($pdo, $id)
+{
+    $stmt = $pdo->prepare("DELETE FROM occasion WHERE occasion_id = ?");
+    $stmt->execute([$id]);
+}
+
+function occasion_name_taken($pdo, $name, $id)
+{
+    $stmt = $pdo->prepare("SELECT occasion_id FROM occasion WHERE occasion_name = ? AND occasion_id != ?");
+    $stmt->execute([$name, $id]);
+    return $stmt->fetch();
+}
+
+function add_restaurant_occasion($pdo, $place_id, $occasion_id)
+{
+    $stmt = $pdo->prepare("INSERT INTO place_occasion (place_id, occasion_id) VALUES (?, ?)");
+    $stmt->execute([$place_id, $occasion_id]);
+}
+
+function get_restaurant_occasion_ids($pdo, $id)
+{
+    $stmt = $pdo->prepare("SELECT occasion_id FROM place_occasion WHERE place_id = ?");
+    $stmt->execute([$id]);
+    return $stmt->fetchAll(PDO::FETCH_COLUMN);
+}
+
+function clear_restaurant_occasions($pdo, $id)
+{
+    $stmt = $pdo->prepare("DELETE FROM place_occasion WHERE place_id = ?");
+    $stmt->execute([$id]);
 }
