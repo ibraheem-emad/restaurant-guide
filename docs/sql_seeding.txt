@@ -120,3 +120,25 @@ INSERT INTO favorite (user_id, place_id) VALUES
 
 INSERT INTO review_report (review_id, user_id, reason) VALUES
 (4, 2, 'التعليق غير مفيد');
+
+INSERT INTO place_event (place_id, event_type, created_at) VALUES
+(1, 'view', NOW()),
+(1, 'view', NOW()),
+(1, 'view', NOW()),
+(1, 'call', NOW()),
+(1, 'map', NOW()),
+(1, 'view', NOW()),
+(1, 'view', NOW()),
+(1, 'call', NOW()),
+(1, 'view', NOW()),
+(1, 'map', NOW()),
+(2, 'view', NOW()),
+(2, 'view', NOW()),
+(2, 'map', NOW()),
+(2, 'view', NOW()),
+(3, 'view', NOW()),
+(3, 'view', NOW()),
+(3, 'view', NOW()),
+(3, 'call', NOW()),
+(3, 'view', NOW()),
+(3, 'map', NOW());

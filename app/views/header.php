@@ -16,6 +16,8 @@
                 أهلاً <?= e($_SESSION['username']) ?>
                 <?php if ($_SESSION['role'] == 'admin'): ?>
                     <a class="btn btn-sm btn-outline-primary ms-2" href="<?= url('/admin') ?>">لوحة التحكم</a>
+                <?php elseif ($_SESSION['role'] == 'owner'): ?>
+                    <a class="btn btn-sm btn-outline-primary ms-2" href="<?= url('/owner') ?>">لوحة التحكم</a>
                 <?php endif; ?>
                 <a class="btn btn-sm btn-outline-secondary ms-2" href="<?= url('/logout') ?>">خروج</a>
             <?php else: ?>

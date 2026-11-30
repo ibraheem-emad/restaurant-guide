@@ -61,6 +61,8 @@ function login_submit($pdo)
 
     if ($user['role'] == 'admin') {
         redirect('/admin');
+    } elseif ($user['role'] == 'owner') {
+        redirect('/owner');
     } else {
         redirect('/');
     }

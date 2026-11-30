@@ -1,10 +1,16 @@
 <?php
 
-function admin_page()
+function admin_page($pdo)
 {
     require_role('admin');
 
-    view('admin_home', ['title' => 'لوحة التحكم']);
+    view('admin_home', [
+        'title' => 'لوحة التحكم',
+        'totals' => get_site_totals($pdo),
+        'weeks' => get_site_weekly_events($pdo),
+        'top_restaurants' => get_top_restaurants($pdo),
+        'latest_reviews' => get_latest_reviews($pdo),
+    ]);
 }
 
 function show_add_form($pdo, $error)

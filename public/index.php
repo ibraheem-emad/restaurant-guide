@@ -12,6 +12,8 @@ require __DIR__ . '/../app/controllers/admin_controller.php';
 require __DIR__ . '/../app/models/admin_model.php';
 require __DIR__ . '/../app/models/event_model.php';
 require __DIR__ . '/../app/controllers/event_controller.php';
+require __DIR__ . '/../app/models/stats_model.php';
+require __DIR__ . '/../app/controllers/owner_controller.php';
 
 session_start();
 date_default_timezone_set('Asia/Hebron');
@@ -38,7 +40,7 @@ if ($path == '' || $path == '/restaurants') {
 } elseif ($path == '/logout') {
     logout();
 } elseif ($path == '/admin') {
-    admin_page();
+    admin_page($pdo);
 } elseif ($path == '/admin/restaurants') {
     admin_restaurants_page($pdo);
 } elseif ($path == '/admin/add-restaurant' && $method == 'GET') {
@@ -115,6 +117,8 @@ if ($path == '' || $path == '/restaurants') {
     event_submit($pdo, (int) $match[1], 'call');
 } elseif (preg_match('#^/event/map/(\d+)$#', $path, $match) && $method == 'POST') {
     event_submit($pdo, (int) $match[1], 'map');
+} elseif ($path == '/owner') {
+    owner_page($pdo);
 } else {
     not_found();
 }
