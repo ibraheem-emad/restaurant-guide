@@ -1,10 +1,11 @@
 <h1 class="h4 mb-3">إضافة مطعم</h1>
 
 <?php if ($error != ''): ?>
-    <div class="alert alert-danger"><?= $error ?></div>
+    <div class="alert alert-danger"><?= e($error) ?></div>
 <?php endif; ?>
 
 <form method="post" action="<?= url('/admin/add-restaurant') ?>">
+    <?= csrf_field() ?>
     <div class="mb-3">
         <label class="form-label" for="place_name">اسم المطعم</label>
         <input class="form-control" type="text" id="place_name" name="place_name" required>

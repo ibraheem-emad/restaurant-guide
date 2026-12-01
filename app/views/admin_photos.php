@@ -9,7 +9,7 @@
 <?php endif; ?>
 
 <?php if ($error != ''): ?>
-    <div class="alert alert-danger"><?= $error ?></div>
+    <div class="alert alert-danger"><?= e($error) ?></div>
 <?php endif; ?>
 
 <?php if (!$photos): ?>
@@ -25,17 +25,21 @@
                             <div class="mb-2"><span class="badge bg-success">الغلاف</span></div>
                         <?php else: ?>
                             <form class="mb-2" method="post" action="<?= url('/admin/photo-cover/' . $photo['photo_id']) ?>">
+                                <?= csrf_field() ?>
                                 <button class="btn btn-sm btn-outline-success" type="submit">اجعلها الغلاف</button>
                             </form>
                         <?php endif; ?>
 
                         <form class="d-inline" method="post" action="<?= url('/admin/photo-up/' . $photo['photo_id']) ?>">
+                            <?= csrf_field() ?>
                             <button class="btn btn-sm btn-outline-secondary" type="submit">قبل</button>
                         </form>
                         <form class="d-inline" method="post" action="<?= url('/admin/photo-down/' . $photo['photo_id']) ?>">
+                            <?= csrf_field() ?>
                             <button class="btn btn-sm btn-outline-secondary" type="submit">بعد</button>
                         </form>
                         <form class="d-inline" method="post" action="<?= url('/admin/delete-photo/' . $photo['photo_id']) ?>" onsubmit="return confirm('هل تريد حذف هذه الصورة؟')">
+                            <?= csrf_field() ?>
                             <button class="btn btn-sm btn-outline-danger" type="submit">حذف</button>
                         </form>
                     </div>
@@ -48,6 +52,7 @@
 <h2 class="h5 mt-4 mb-3">رفع صورة</h2>
 
 <form method="post" action="<?= url('/admin/photos/' . $restaurant['place_id']) ?>" enctype="multipart/form-data">
+    <?= csrf_field() ?>
     <div class="mb-3">
         <input class="form-control" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
         <div class="form-text">JPG أو PNG أو WEBP، حتى 2 ميغابايت.</div>

@@ -44,7 +44,20 @@ function login_submit($pdo)
 
     $user = find_user_by_email($pdo, $email);
 
+    if ($user && is_locked($pdo, $user['user_id'])) {
+        view('login', ['title' => 'تسجيل الدخول', 'error' => 'محاولات خاطئة كثيرة. حاول مرة أخرى بعد 15 دقيقة.']);
+        return;
+    }
+
     if (!$user || !password_verify($password, $user['user_password'])) {
+        if ($user) {
+            add_failed_login($pdo, $user['user_id']);
+
+            if ($user['failed_logins'] + 1 >= 5) {
+                lock_user($pdo, $user['user_id']);
+            }
+        }
+
         view('login', ['title' => 'تسجيل الدخول', 'error' => 'البريد أو كلمة المرور غير صحيحة.']);
         return;
     }
@@ -53,6 +66,8 @@ function login_submit($pdo)
         view('login', ['title' => 'تسجيل الدخول', 'error' => 'هذا الحساب محظور.']);
         return;
     }
+
+    reset_failed_logins($pdo, $user['user_id']);
 
     session_regenerate_id(true);
     $_SESSION['user_id'] = $user['user_id'];

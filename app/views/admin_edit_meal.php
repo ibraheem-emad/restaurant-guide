@@ -1,10 +1,11 @@
 <h1 class="h4 mb-3">تعديل وجبة</h1>
 
 <?php if ($error != ''): ?>
-    <div class="alert alert-danger"><?= $error ?></div>
+    <div class="alert alert-danger"><?= e($error) ?></div>
 <?php endif; ?>
 
 <form method="post" action="<?= url('/admin/edit-meal/' . $meal['meal_id']) ?>">
+    <?= csrf_field() ?>
     <div class="mb-3">
         <label class="form-label" for="meal_name">اسم الوجبة</label>
         <input class="form-control" type="text" id="meal_name" name="meal_name" value="<?= e($meal['meal_name']) ?>" required>

@@ -3,10 +3,11 @@
         <h1 class="h4 mb-3">تسجيل الدخول</h1>
 
         <?php if ($error != ''): ?>
-            <div class="alert alert-danger"><?= $error ?></div>
+            <div class="alert alert-danger"><?= e($error) ?></div>
         <?php endif; ?>
 
         <form method="post" action="<?= url('/login') ?>">
+            <?= csrf_field() ?>
             <div class="mb-3">
                 <label class="form-label" for="email">البريد الإلكتروني</label>
                 <input class="form-control" type="email" id="email" name="email" required>

@@ -9,7 +9,7 @@
 <?php endif; ?>
 
 <?php if ($error != ''): ?>
-    <div class="alert alert-danger"><?= $error ?></div>
+    <div class="alert alert-danger"><?= e($error) ?></div>
 <?php endif; ?>
 
 <?php if (!$meals): ?>
@@ -30,6 +30,7 @@
                 <td>
                     <a class="btn btn-sm btn-outline-primary" href="<?= url('/admin/edit-meal/' . $meal['meal_id']) ?>">تعديل</a>
                     <form class="d-inline" method="post" action="<?= url('/admin/delete-meal/' . $meal['meal_id']) ?>" onsubmit="return confirm('هل تريد حذف هذه الوجبة؟')">
+                        <?= csrf_field() ?>
                         <button class="btn btn-sm btn-outline-danger" type="submit">حذف</button>
                     </form>
                 </td>
@@ -41,6 +42,7 @@
 <h2 class="h5 mt-4 mb-3">إضافة وجبة</h2>
 
 <form method="post" action="<?= url('/admin/menu/' . $restaurant['place_id']) ?>">
+    <?= csrf_field() ?>
     <div class="mb-3">
         <label class="form-label" for="meal_name">اسم الوجبة</label>
         <input class="form-control" type="text" id="meal_name" name="meal_name" required>

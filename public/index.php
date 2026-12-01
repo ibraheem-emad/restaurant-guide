@@ -25,6 +25,11 @@ $path = substr($path, strlen(BASE_URL));
 $path = rtrim($path, '/');
 $method = $_SERVER['REQUEST_METHOD'];
 
+
+if ($method == 'POST' && !str_starts_with($path, '/event/')) {
+    check_csrf();
+}
+
 if ($path == '' || $path == '/restaurants') {
     restaurants_page($pdo);
 } elseif (preg_match('#^/restaurant/(\d+)$#', $path, $match)) {

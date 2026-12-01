@@ -5,7 +5,7 @@
 <?php endif; ?>
 
 <?php if ($error != ''): ?>
-    <div class="alert alert-danger"><?= $error ?></div>
+    <div class="alert alert-danger"><?= e($error) ?></div>
 <?php endif; ?>
 
 <div class="table-responsive">
@@ -27,6 +27,7 @@
                         مدير (أنت)
                     <?php else: ?>
                         <form class="d-flex" method="post" action="<?= url('/admin/user-role/' . $user['user_id']) ?>">
+                            <?= csrf_field() ?>
                             <select class="form-select form-select-sm w-auto me-2" name="role">
                                 <option value="user" <?= $user['role'] == 'user' ? 'selected' : '' ?>>مستخدم</option>
                                 <option value="owner" <?= $user['role'] == 'owner' ? 'selected' : '' ?>>صاحب مطعم</option>
@@ -47,6 +48,7 @@
                 <td>
                     <?php if ($user['user_id'] != $_SESSION['user_id']): ?>
                         <form method="post" action="<?= url('/admin/block-user/' . $user['user_id']) ?>">
+                            <?= csrf_field() ?>
                             <?php if ($user['is_blocked']): ?>
                                 <button class="btn btn-sm btn-outline-success" type="submit">إلغاء الحظر</button>
                             <?php else: ?>
@@ -63,6 +65,7 @@
 <h2 class="h5 mt-4 mb-3">إضافة حساب صاحب مطعم</h2>
 
 <form method="post" action="<?= url('/admin/users') ?>">
+    <?= csrf_field() ?>
     <div class="row">
         <div class="col-md-6 mb-3">
             <label class="form-label" for="username">الاسم</label>

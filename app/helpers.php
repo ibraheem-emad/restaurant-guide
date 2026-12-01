@@ -65,3 +65,25 @@ function status_label($status)
     $labels = ['draft' => 'مسودة', 'published' => 'منشور', 'hidden' => 'مخفي'];
     return $labels[$status] ?? '';
 }
+
+function csrf_token()
+{
+    if (!isset($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf'];
+}
+
+function csrf_field()
+{
+    return '<input type="hidden" name="csrf" value="' . csrf_token() . '">';
+}
+
+function check_csrf()
+{
+    if (!isset($_POST['csrf']) || !hash_equals(csrf_token(), $_POST['csrf'])) {
+        http_response_code(403);
+        exit('انتهت صلاحية الصفحة. ارجع وحدّث الصفحة ثم حاول مرة أخرى.');
+    }
+}

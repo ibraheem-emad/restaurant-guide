@@ -7,8 +7,10 @@ CREATE TABLE app_user(
   username VARCHAR(255) NOT NULL,
   email    VARCHAR(255) NOT NULL UNIQUE,
   user_password VARCHAR(255) NOT NULL,
-    role     ENUM('user', 'owner', 'admin') NOT NULL DEFAULT 'user',
-  is_blocked BOOLEAN NOT NULL DEFAULT FALSE
+  role     ENUM('user', 'owner', 'admin') NOT NULL DEFAULT 'user',
+  is_blocked BOOLEAN NOT NULL DEFAULT FALSE,
+  failed_logins INT NOT NULL DEFAULT 0,
+  locked_until DATETIME
 );
 
 CREATE TABLE area (
