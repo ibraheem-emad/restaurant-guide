@@ -12,7 +12,7 @@ A PHP and MySQL website (in Arabic) for finding restaurants.
 2. go to `config/config.php` and enter your database info.
 3. Start Apache and MySQL in the XAMPP Control Panel.
 4. Open phpMyAdmin (`http://localhost/phpmyadmin`), go to the SQL tab, and run `docs/sql_schema.txt`, then `docs/sql_seeding.txt`.
-5. Open `http://localhost/repo/`.
+5. Open `http://localhost/repo/public/`.
 
 Running `sql_schema.txt` again deletes the whole database and starts fresh.
 
