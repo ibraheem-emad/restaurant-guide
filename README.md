@@ -8,7 +8,7 @@ A PHP and MySQL website (in Arabic) for finding restaurants.
 
 ## Run it on your computer
 
-1. Put the project in `C:\xampp\htdocs\repo` (any folder name works).
+1. Put the project in `http://localhost/repo/public/` (any folder name works).
 2. go to `config/config.php` and enter your database info.
 3. Start Apache and MySQL in the XAMPP Control Panel.
 4. Open phpMyAdmin (`http://localhost/phpmyadmin`), go to the SQL tab, and run `docs/sql_schema.txt`, then `docs/sql_seeding.txt`.
