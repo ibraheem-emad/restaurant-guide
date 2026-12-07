@@ -1,41 +1,9 @@
-<h1 class="h4 mb-3">المناطق</h1>
-
-<?php if (isset($_GET['saved'])): ?>
-    <div class="alert alert-success">تم الحفظ.</div>
-<?php endif; ?>
-
-<?php if (isset($_GET['deleted'])): ?>
-    <div class="alert alert-success">تم الحذف.</div>
-<?php endif; ?>
-
-<?php if ($error != ''): ?>
-    <div class="alert alert-danger"><?= e($error) ?></div>
-<?php endif; ?>
-
-<table class="table">
-    <?php foreach ($areas as $area): ?>
-        <tr>
-            <td>
-                <form class="d-flex" method="post" action="<?= url('/admin/edit-area/' . $area['area_id']) ?>">
-                    <?= csrf_field() ?>
-                    <input class="form-control form-control-sm me-2" type="text" name="area_name" value="<?= e($area['area_name']) ?>" required>
-                    <button class="btn btn-sm btn-outline-primary" type="submit">حفظ</button>
-                </form>
-            </td>
-            <td>
-                <form method="post" action="<?= url('/admin/delete-area/' . $area['area_id']) ?>" onsubmit="return confirm('سيتم إزالة هذه المنطقة من كل المطاعم. هل أنت متأكد؟')">
-                    <?= csrf_field() ?>
-                    <button class="btn btn-sm btn-outline-danger" type="submit">حذف</button>
-                </form>
-            </td>
-        </tr>
-    <?php endforeach; ?>
-</table>
-
-<h2 class="h5 mt-4 mb-3">إضافة منطقة</h2>
-
-<form class="d-flex" method="post" action="<?= url('/admin/areas') ?>">
-    <?= csrf_field() ?>
-    <input class="form-control me-2" type="text" name="area_name" required>
-    <button class="btn btn-primary" type="submit">إضافة</button>
-</form>
+<?php
+/* Lookup: areas  ·  URL: /admin/areas   Data: $error, $areas [{area_id, area_name}] */
+$lk = [
+    'items' => $areas, 'key' => 'area', 'title' => 'المناطق', 'singular' => 'منطقة',
+    'hint' => 'المدن أو الأحياء. يختار منها الزوار في فلتر المنطقة.',
+    'add_url' => '/admin/areas', 'edit_prefix' => '/admin/edit-area/', 'delete_prefix' => '/admin/delete-area/',
+    'delete_msg' => 'سيتم إزالة هذه المنطقة من كل المطاعم. هل أنت متأكد؟',
+];
+require __DIR__ . '/partials/lookup_list.php';
