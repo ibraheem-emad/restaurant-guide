@@ -10,10 +10,10 @@ function get_attributes($pdo)
     return $pdo->query("SELECT * FROM attribute ORDER BY attribute_name")->fetchAll();
 }
 
-function create_restaurant($pdo, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id)
+function create_restaurant($pdo, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id, $description)
 {
-    $stmt = $pdo->prepare("INSERT INTO place (place_name, phone_number, latitude, longitude, price_range, status, area_id) VALUES (?, ?, ?, ?, ?, ?, ?)");
-    $stmt->execute([$name, $phone, $latitude, $longitude, $price_range, $status, $area_id]);
+    $stmt = $pdo->prepare("INSERT INTO place (place_name, phone_number, latitude, longitude, price_range, status, area_id, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->execute([$name, $phone, $latitude, $longitude, $price_range, $status, $area_id, $description]);
 
     return $pdo->lastInsertId();
 }
@@ -30,14 +30,25 @@ function add_restaurant_attribute($pdo, $place_id, $attribute_id)
     $stmt->execute([$place_id, $attribute_id]);
 }
 
-function get_admin_restaurants($pdo, $status)
+function get_admin_restaurants($pdo, $status, $q)
 {
-    if ($status == '') {
-        return $pdo->query("SELECT place_id, place_name, price_range, status FROM place ORDER BY place_name")->fetchAll();
+    $sql = "SELECT place_id, place_name, price_range, status FROM place WHERE 1 = 1";
+    $params = [];
+
+    if ($status != '') {
+        $sql .= " AND status = ?";
+        $params[] = $status;
     }
 
-    $stmt = $pdo->prepare("SELECT place_id, place_name, price_range, status FROM place WHERE status = ? ORDER BY place_name");
-    $stmt->execute([$status]);
+    if ($q != '') {
+        $sql .= " AND place_name LIKE ?";
+        $params[] = '%' . $q . '%';
+    }
+
+    $sql .= " ORDER BY place_name";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
     return $stmt->fetchAll();
 }
 
@@ -62,10 +73,10 @@ function get_restaurant_attribute_ids($pdo, $id)
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
 
-function update_restaurant($pdo, $id, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id)
+function update_restaurant($pdo, $id, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id, $description)
 {
-    $stmt = $pdo->prepare("UPDATE place SET place_name = ?, phone_number = ?, latitude = ?, longitude = ?, price_range = ?, status = ?, area_id = ? WHERE place_id = ?");
-    $stmt->execute([$name, $phone, $latitude, $longitude, $price_range, $status, $area_id, $id]);
+    $stmt = $pdo->prepare("UPDATE place SET place_name = ?, phone_number = ?, latitude = ?, longitude = ?, price_range = ?, status = ?, area_id = ?, description = ? WHERE place_id = ?");
+    $stmt->execute([$name, $phone, $latitude, $longitude, $price_range, $status, $area_id, $description, $id]);
 }
 
 function clear_restaurant_categories($pdo, $id)
@@ -94,20 +105,24 @@ function add_restaurant_hours($pdo, $id, $day, $open_time, $close_time)
 
 function get_meals($pdo, $place_id)
 {
-    $stmt = $pdo->prepare("SELECT m.meal_id, m.meal_name, m.price, c.category_name
-                           FROM meal m
-                           LEFT JOIN meal_category mc ON mc.meal_id = m.meal_id
-                           LEFT JOIN category c ON c.category_id = mc.category_id
-                           WHERE m.place_id = ?
-                           ORDER BY m.meal_name");
+    $stmt = $pdo->prepare("SELECT m.meal_id, m.meal_name, m.price, m.is_available, m.sort_order, mc.category_id, c.category_name
+                       FROM meal m
+                       LEFT JOIN meal_category mc ON mc.meal_id = m.meal_id
+                       LEFT JOIN category c ON c.category_id = mc.category_id
+                       WHERE m.place_id = ?
+                       ORDER BY m.sort_order, m.meal_id");
     $stmt->execute([$place_id]);
     return $stmt->fetchAll();
 }
 
 function add_meal($pdo, $place_id, $name, $price)
 {
-    $stmt = $pdo->prepare("INSERT INTO meal (meal_name, place_id, price) VALUES (?, ?, ?)");
-    $stmt->execute([$name, $place_id, $price]);
+    $stmt = $pdo->prepare("SELECT MAX(sort_order) FROM meal WHERE place_id = ?");
+    $stmt->execute([$place_id]);
+    $sort_order = $stmt->fetchColumn() + 1;
+
+    $stmt = $pdo->prepare("INSERT INTO meal (meal_name, place_id, price, sort_order) VALUES (?, ?, ?, ?)");
+    $stmt->execute([$name, $place_id, $price, $sort_order]);
 
     return $pdo->lastInsertId();
 }
@@ -134,10 +149,30 @@ function delete_meal($pdo, $meal_id)
     $stmt->execute([$meal_id]);
 }
 
-function update_meal($pdo, $meal_id, $name, $price)
+function update_meal($pdo, $meal_id, $name, $price, $is_available)
 {
-    $stmt = $pdo->prepare("UPDATE meal SET meal_name = ?, price = ? WHERE meal_id = ?");
-    $stmt->execute([$name, $price, $meal_id]);
+    $stmt = $pdo->prepare("UPDATE meal SET meal_name = ?, price = ?, is_available = ? WHERE meal_id = ?");
+    $stmt->execute([$name, $price, $is_available, $meal_id]);
+}
+
+function set_meal_order($pdo, $meal_id, $sort_order)
+{
+    $stmt = $pdo->prepare("UPDATE meal SET sort_order = ? WHERE meal_id = ?");
+    $stmt->execute([$sort_order, $meal_id]);
+}
+
+function get_category_id($pdo, $name)
+{
+    $stmt = $pdo->prepare("SELECT category_id FROM category WHERE category_name = ?");
+    $stmt->execute([$name]);
+    $category_id = $stmt->fetchColumn();
+
+    if (!$category_id) {
+        add_category($pdo, $name);
+        $category_id = $pdo->lastInsertId();
+    }
+
+    return $category_id;
 }
 
 function clear_meal_category($pdo, $meal_id)

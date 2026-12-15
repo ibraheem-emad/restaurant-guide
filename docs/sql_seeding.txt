@@ -25,10 +25,10 @@ INSERT INTO occasion (occasion_name) VALUES
 ('اجتماع عمل'),
 ('مناسبة خاصة');
 
-INSERT INTO place (place_name, phone_number, latitude, longitude, rating, review_count, price_range, status, area_id) VALUES
-('مشاوي الريف', '0590000001', 31.903800, 35.203400, 4.5, 2, 'medium', 'published', 1),
-('بيتزا البلد', '0590000002', 31.532600, 35.099800, 3.0, 1, 'low', 'published', 2),
-('حلويات الشرق', '0590000003', 32.221100, 35.254400, 4.0, 1, 'low', 'published', 3);
+INSERT INTO place (place_name, phone_number, latitude, longitude, rating, review_count, price_range, status, area_id, description) VALUES
+('مشاوي الريف', '0590000001', 31.903800, 35.203400, 4.5, 2, 'medium', 'published', 1, 'مشاوي على الفحم وجلسات خارجية، مناسب للعائلات والأصدقاء.'),
+('بيتزا البلد', '0590000002', 31.532600, 35.099800, 3.0, 1, 'low', 'published', 2, 'بيتزا بعجينة طازجة وأسعار مناسبة للطلاب.'),
+('حلويات الشرق', '0590000003', 32.221100, 35.254400, 4.0, 1, 'low', 'published', 3, 'كنافة نابلسية وحلويات شرقية منذ ثلاثين عاماً.');
 
 INSERT INTO place_category (place_id, category_id) VALUES
 (1, 1),
@@ -82,6 +82,8 @@ INSERT INTO meal (meal_name, place_id, price) VALUES
 ('كنافة نابلسية', 3, 15.00),
 ('قطايف', 3, 20.00),
 ('قهوة عربية', 3, 5.00);
+
+UPDATE meal SET sort_order = meal_id;
 
 INSERT INTO meal_category (meal_id, category_id) VALUES
 (1, 1),

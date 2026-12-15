@@ -27,6 +27,7 @@ CREATE TABLE place (
   rating      DECIMAL(2,1),
   review_count INT NOT NULL DEFAULT 0,
   price_range VARCHAR(255),
+  description VARCHAR(600),
   status      ENUM('draft', 'published', 'hidden') NOT NULL DEFAULT 'draft',
   area_id     INT,
   owner_id    INT,
@@ -61,6 +62,8 @@ CREATE TABLE meal(
   meal_name VARCHAR(255),
   place_id INT,
   price DECIMAL(5,2),
+  is_available BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INT NOT NULL DEFAULT 0,
   FOREIGN KEY (place_id) REFERENCES place(place_id) ON DELETE CASCADE
 );
 

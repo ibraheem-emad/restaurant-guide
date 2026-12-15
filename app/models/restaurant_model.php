@@ -241,12 +241,12 @@ function get_hours($pdo, $place_id)
 
 function get_menu($pdo, $place_id)
 {
-    $stmt = $pdo->prepare("SELECT c.category_name, m.meal_name, m.price
+    $stmt = $pdo->prepare("SELECT c.category_name, m.meal_name, m.price, m.is_available
                            FROM meal m
                            LEFT JOIN meal_category mc ON mc.meal_id = m.meal_id
                            LEFT JOIN category c ON c.category_id = mc.category_id
                            WHERE m.place_id = ?
-                           ORDER BY c.category_name, m.meal_name");
+                           ORDER BY c.category_name, m.sort_order");
     $stmt->execute([$place_id]);
 
     $menu = [];

@@ -96,6 +96,12 @@ if ($path == '') {
     menu_page($pdo, (int) $match[1]);
 } elseif (preg_match('#^/admin/menu/(\d+)$#', $path, $match) && $method == 'POST') {
     add_meal_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/admin/menu-bulk/(\d+)$#', $path, $match) && $method == 'POST') {
+    bulk_menu_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/admin/meal-up/(\d+)$#', $path, $match) && $method == 'POST') {
+    move_meal_submit($pdo, (int) $match[1], 'up');
+} elseif (preg_match('#^/admin/meal-down/(\d+)$#', $path, $match) && $method == 'POST') {
+    move_meal_submit($pdo, (int) $match[1], 'down');
 } elseif (preg_match('#^/admin/delete-meal/(\d+)$#', $path, $match) && $method == 'POST') {
     delete_meal_submit($pdo, (int) $match[1]);
 } elseif (preg_match('#^/admin/edit-meal/(\d+)$#', $path, $match) && $method == 'GET') {

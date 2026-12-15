@@ -13,11 +13,12 @@ function admin_page($pdo)
     ]);
 }
 
-function show_add_form($pdo, $error)
+function show_add_form($pdo, $error, $description = '')
 {
     view('admin_add_restaurant', [
         'title' => 'إضافة مطعم',
         'error' => $error,
+        'restaurant' => ['description' => $description],
         'categories' => get_categories($pdo),
         'attributes' => get_attributes($pdo),
         'areas' => get_areas($pdo),
@@ -42,6 +43,7 @@ function add_restaurant_submit($pdo)
     $longitude = trim($_POST['longitude']);
     $price_range = $_POST['price_range'];
     $status = $_POST['status'];
+    $description = trim($_POST['description'] ?? '');
 
     $area_id = $_POST['area_id'];
     if ($area_id == '') {
@@ -54,14 +56,16 @@ function add_restaurant_submit($pdo)
         $error = 'اسم المطعم مطلوب.';
     } elseif (!is_numeric($latitude) || !is_numeric($longitude)) {
         $error = 'خط العرض وخط الطول يجب أن يكونا أرقاماً.';
+    } elseif (mb_strlen($description) > 600) {
+        $error = 'الوصف طويل، الحد 600 حرف.';
     }
 
     if ($error != '') {
-        show_add_form($pdo, $error);
+        show_add_form($pdo, $error, $description);
         return;
     }
 
-    $place_id = create_restaurant($pdo, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id);
+    $place_id = create_restaurant($pdo, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id, $description);
 
     if (isset($_POST['categories'])) {
         foreach ($_POST['categories'] as $category_id) {
@@ -93,10 +97,15 @@ function admin_restaurants_page($pdo)
         $status = $_GET['status'];
     }
 
+    $q = '';
+    if (isset($_GET['q'])) {
+        $q = trim($_GET['q']);
+    }
+
     view('admin_restaurants', [
         'title' => 'إدارة المطاعم',
         'status' => $status,
-        'restaurants' => get_admin_restaurants($pdo, $status),
+        'restaurants' => get_admin_restaurants($pdo, $status, $q),
     ]);
 }
 
@@ -148,6 +157,7 @@ function edit_restaurant_submit($pdo, $id)
     $longitude = trim($_POST['longitude']);
     $price_range = $_POST['price_range'];
     $status = $_POST['status'];
+    $description = trim($_POST['description'] ?? '');
     $area_id = $_POST['area_id'];
     if ($area_id == '') {
         $area_id = null;
@@ -159,6 +169,8 @@ function edit_restaurant_submit($pdo, $id)
         $error = 'اسم المطعم مطلوب.';
     } elseif (!is_numeric($latitude) || !is_numeric($longitude)) {
         $error = 'خط العرض وخط الطول يجب أن يكونا أرقاماً.';
+    } elseif (mb_strlen($description) > 600) {
+        $error = 'الوصف طويل، الحد 600 حرف.';
     }
 
     if ($error != '') {
@@ -166,8 +178,8 @@ function edit_restaurant_submit($pdo, $id)
         return;
     }
 
-    update_restaurant($pdo, $id, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id);
-
+    update_restaurant($pdo, $id, $name, $phone, $latitude, $longitude, $price_range, $status, $area_id, $description);
+    
     clear_restaurant_categories($pdo, $id);
     if (isset($_POST['categories'])) {
         foreach ($_POST['categories'] as $category_id) {
@@ -277,6 +289,96 @@ function delete_meal_submit($pdo, $meal_id)
     redirect('/admin/menu/' . $meal['place_id'] . '?deleted=1');
 }
 
+function bulk_menu_submit($pdo, $id)
+{
+    require_role('admin');
+
+    $restaurant = get_restaurant_for_edit($pdo, $id);
+    if (!$restaurant) {
+        not_found();
+        return;
+    }
+
+    $arabic_digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    $added = 0;
+
+    $lines = explode("\n", $_POST['bulk_lines']);
+    foreach ($lines as $line) {
+        $parts = preg_split('/[,،]/u', $line);
+
+        $price = '';
+        $words = [];
+        foreach ($parts as $part) {
+            $part = trim($part);
+            $number = str_replace($arabic_digits, range(0, 9), $part);
+
+            if ($part == '') {
+                continue;
+            } elseif ($price == '' && is_numeric($number)) {
+                $price = $number;
+            } else {
+                $words[] = $part;
+            }
+        }
+
+        if ($price == '' || count($words) == 0 || $price < 0 || $price > 999) {
+            continue;
+        }
+
+        $meal_id = add_meal($pdo, $id, $words[0], $price);
+
+        if (isset($words[1])) {
+            add_meal_category($pdo, $meal_id, get_category_id($pdo, $words[1]));
+        }
+
+        $added++;
+    }
+
+    if ($added == 0) {
+        show_menu_page($pdo, $restaurant, 'لم نجد أي سطر صحيح. اكتب كل صنف في سطر: السعر، الاسم، القسم.');
+        return;
+    }
+
+    redirect('/admin/menu/' . $id . '?bulk=1');
+}
+
+function move_meal_submit($pdo, $meal_id, $direction)
+{
+    require_role('admin');
+
+    $meal = get_meal($pdo, $meal_id);
+    if (!$meal) {
+        not_found();
+        return;
+    }
+
+    $meals = [];
+    foreach (get_meals($pdo, $meal['place_id']) as $m) {
+        if ($m['category_id'] == $meal['category_id']) {
+            $meals[] = $m;
+        }
+    }
+
+    for ($i = 0; $i < count($meals); $i++) {
+        if ($meals[$i]['meal_id'] == $meal_id) {
+            $position = $i;
+        }
+    }
+
+    if ($direction == 'up') {
+        $other = $position - 1;
+    } else {
+        $other = $position + 1;
+    }
+
+    if (isset($meals[$other])) {
+        set_meal_order($pdo, $meal_id, $meals[$other]['sort_order']);
+        set_meal_order($pdo, $meals[$other]['meal_id'], $meal['sort_order']);
+    }
+
+    redirect('/admin/menu/' . $meal['place_id']);
+}
+
 function show_edit_meal_form($pdo, $meal, $error)
 {
     view('admin_edit_meal', [
@@ -313,6 +415,7 @@ function edit_meal_submit($pdo, $meal_id)
     $name = trim($_POST['meal_name']);
     $price = trim($_POST['price']);
     $category_id = $_POST['category_id'];
+    $is_available = $_POST['is_available'] == '1' ? 1 : 0;
 
     $error = '';
 
@@ -327,7 +430,7 @@ function edit_meal_submit($pdo, $meal_id)
         return;
     }
 
-    update_meal($pdo, $meal_id, $name, $price);
+    update_meal($pdo, $meal_id, $name, $price, $is_available);
 
     clear_meal_category($pdo, $meal_id);
     if ($category_id != '') {
@@ -641,7 +744,7 @@ function show_users_page($pdo, $error)
         'title' => 'المستخدمون',
         'error' => $error,
         'users' => get_users($pdo),
-        'restaurants' => get_admin_restaurants($pdo, ''),
+        'restaurants' => get_admin_restaurants($pdo, '', ''),
     ]);
 }
 
