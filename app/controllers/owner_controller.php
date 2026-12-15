@@ -8,6 +8,7 @@ function owner_page($pdo)
 
     foreach ($restaurants as $i => $restaurant) {
         $restaurants[$i]['events'] = get_weekly_events($pdo, $restaurant['place_id']);
+        $restaurants[$i]['reviews'] = get_place_reviews($pdo, $restaurant['place_id']);
     }
 
     view('owner_home', [

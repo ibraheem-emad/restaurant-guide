@@ -23,9 +23,9 @@ $medals = ['🥇', '🥈', '🥉'];
     <?php else: ?>
         <div class="row g-3 justify-content-center">
             <?php foreach ($results as $i => $r): ?>
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-4 d-flex flex-column">
                     <div class="text-center fs-3 mb-1" aria-hidden="true"><?= $medals[$i] ?? '' ?></div>
-                    <?= restaurant_card($r) ?>
+                    <div class="flex-grow-1"><?= restaurant_card($r) ?></div>
                     <?php if (!empty($r['missing'])): ?>
                         <div class="d-flex flex-wrap gap-1 mt-2">
                             <?php foreach ($r['missing'] as $m): ?><span class="rg-reason warn">✕ <?= e($m) ?></span><?php endforeach; ?>

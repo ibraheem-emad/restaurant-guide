@@ -32,3 +32,4 @@ Running `sql_schema.txt` again deletes the whole database and starts fresh.
 - `config/`: database settings, schema and seeding data.
 - `docs/`: the SQL for the tables and the test data.
 - `tests/`: run `C:\xampp\php\php.exe tests\open_now_test.php` to test the "open now" logic.
+  Run `C:\xampp\php\php.exe tests\choose_test.php` to test the "help me choose" score.

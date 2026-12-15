@@ -110,6 +110,7 @@ $rg_body_class = $body_class ?? '';
                 <?php if (!empty($reported_count)): ?><span class="badge rounded-pill text-bg-danger"><?= (int) $reported_count ?></span><?php endif; ?>
             </a>
             <a class="<?= nav_active('/admin/users') ?>" href="<?= url('/admin/users') ?>"><?= icon('users') ?>المستخدمون</a>
+            <a class="<?= nav_active('/admin/settings') ?>" href="<?= url('/admin/settings') ?>"><?= icon('list') ?>أوزان ساعدني أختار</a>
             <div class="side-title">القوائم</div>
             <a class="<?= nav_active('/admin/categories') ?>" href="<?= url('/admin/categories') ?>"><?= icon('tag') ?>المطابخ والتصنيفات</a>
             <a class="<?= nav_active('/admin/areas') ?>" href="<?= url('/admin/areas') ?>"><?= icon('pin') ?>المناطق</a>

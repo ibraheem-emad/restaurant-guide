@@ -14,6 +14,14 @@ require __DIR__ . '/../app/models/event_model.php';
 require __DIR__ . '/../app/controllers/event_controller.php';
 require __DIR__ . '/../app/models/stats_model.php';
 require __DIR__ . '/../app/controllers/owner_controller.php';
+require __DIR__ . '/../app/models/review_model.php';
+require __DIR__ . '/../app/controllers/review_controller.php';
+require __DIR__ . '/../app/models/favorite_model.php';
+require __DIR__ . '/../app/controllers/favorite_controller.php';
+require __DIR__ . '/../app/models/profile_model.php';
+require __DIR__ . '/../app/controllers/profile_controller.php';
+require __DIR__ . '/../app/models/choose_model.php';
+require __DIR__ . '/../app/controllers/choose_controller.php';
 
 session_start();
 date_default_timezone_set('Asia/Hebron');
@@ -30,10 +38,38 @@ if ($method == 'POST' && !str_starts_with($path, '/event/')) {
     check_csrf();
 }
 
-if ($path == '' || $path == '/restaurants') {
+if ($path == '') {
+    home_page($pdo);
+} elseif ($path == '/restaurants') {
     restaurants_page($pdo);
+} elseif ($path == '/api/restaurants') {
+    restaurants_api($pdo);
 } elseif (preg_match('#^/restaurant/(\d+)$#', $path, $match)) {
     restaurant_page($pdo, (int) $match[1]);
+} elseif ($path == '/search') {
+    search_page($pdo);
+} elseif (preg_match('#^/review/add/(\d+)$#', $path, $match) && $method == 'POST') {
+    add_review_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/review/edit/(\d+)$#', $path, $match) && $method == 'POST') {
+    edit_review_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/review/delete/(\d+)$#', $path, $match) && $method == 'POST') {
+    delete_review_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/review/report/(\d+)$#', $path, $match) && $method == 'POST') {
+    report_review_submit($pdo, (int) $match[1]);
+} elseif ($path == '/favorites') {
+    favorites_page($pdo);
+} elseif (preg_match('#^/favorites/toggle/(\d+)$#', $path, $match) && $method == 'POST') {
+    toggle_favorite_submit($pdo, (int) $match[1]);
+} elseif ($path == '/profile') {
+    profile_page($pdo);
+} elseif ($path == '/profile/name' && $method == 'POST') {
+    profile_name_submit($pdo);
+} elseif ($path == '/profile/password' && $method == 'POST') {
+    profile_password_submit($pdo);
+} elseif ($path == '/help-me-choose') {
+    help_page($pdo);
+} elseif ($path == '/help-me-choose/results') {
+    help_results_page($pdo);
 } elseif ($path == '/register' && $method == 'GET') {
     register_page();
 } elseif ($path == '/register' && $method == 'POST') {
@@ -124,6 +160,18 @@ if ($path == '' || $path == '/restaurants') {
     event_submit($pdo, (int) $match[1], 'map');
 } elseif ($path == '/owner') {
     owner_page($pdo);
+} elseif (preg_match('#^/owner/reply/(\d+)$#', $path, $match) && $method == 'POST') {
+    owner_reply_submit($pdo, (int) $match[1]);
+} elseif ($path == '/admin/reports') {
+    reports_page($pdo);
+} elseif (preg_match('#^/admin/report-keep/(\d+)$#', $path, $match) && $method == 'POST') {
+    keep_report_submit($pdo, (int) $match[1]);
+} elseif (preg_match('#^/admin/report-remove/(\d+)$#', $path, $match) && $method == 'POST') {
+    remove_report_submit($pdo, (int) $match[1]);
+} elseif ($path == '/admin/settings' && $method == 'GET') {
+    weights_page($pdo);
+} elseif ($path == '/admin/settings' && $method == 'POST') {
+    weights_submit($pdo);
 } else {
     not_found();
 }

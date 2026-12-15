@@ -25,10 +25,10 @@ INSERT INTO occasion (occasion_name) VALUES
 ('اجتماع عمل'),
 ('مناسبة خاصة');
 
-INSERT INTO place (place_name, phone_number, latitude, longitude, rating, price_range, status, area_id) VALUES
-('مشاوي الريف', '0590000001', 31.903800, 35.203400, 4.5, 'medium', 'published', 1),
-('بيتزا البلد', '0590000002', 31.532600, 35.099800, 4.2, 'low', 'published', 2),
-('حلويات الشرق', '0590000003', 32.221100, 35.254400, 4.8, 'low', 'published', 3);
+INSERT INTO place (place_name, phone_number, latitude, longitude, rating, review_count, price_range, status, area_id) VALUES
+('مشاوي الريف', '0590000001', 31.903800, 35.203400, 4.5, 2, 'medium', 'published', 1),
+('بيتزا البلد', '0590000002', 31.532600, 35.099800, 3.0, 1, 'low', 'published', 2),
+('حلويات الشرق', '0590000003', 32.221100, 35.254400, 4.0, 1, 'low', 'published', 3);
 
 INSERT INTO place_category (place_id, category_id) VALUES
 (1, 1),
@@ -142,3 +142,10 @@ INSERT INTO place_event (place_id, event_type, created_at) VALUES
 (3, 'call', NOW()),
 (3, 'view', NOW()),
 (3, 'map', NOW());
+
+INSERT INTO setting (setting_key, setting_value) VALUES
+('weight_needs', '35'),
+('weight_budget', '25'),
+('weight_rating', '20'),
+('weight_open', '10'),
+('weight_distance', '10');

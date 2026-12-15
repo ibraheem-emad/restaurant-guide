@@ -15,7 +15,7 @@ function get_weekly_events($pdo, $place_id)
 
 function get_owner_restaurants($pdo, $user_id)
 {
-    $stmt = $pdo->prepare("SELECT place_id, place_name FROM place WHERE owner_id = ? ORDER BY place_name");
+    $stmt = $pdo->prepare("SELECT place_id, place_name, rating, review_count FROM place WHERE owner_id = ? ORDER BY place_name");
     $stmt->execute([$user_id]);
     return $stmt->fetchAll();
 }
@@ -25,8 +25,10 @@ function get_site_totals($pdo)
     return $pdo->query("SELECT
                             (SELECT COUNT(*) FROM place WHERE status = 'published') AS restaurants,
                             (SELECT COUNT(*) FROM app_user) AS users,
-                            (SELECT COUNT(*) FROM review) AS reviews,
-                            (SELECT COUNT(DISTINCT review_id) FROM review_report) AS reported")->fetch();
+                            (SELECT COUNT(*) FROM review WHERE status = 'approved') AS reviews,
+                            (SELECT COUNT(DISTINCT rr.review_id) FROM review_report rr
+                             JOIN review r ON r.review_id = rr.review_id
+                             WHERE rr.resolved_at IS NULL AND r.status = 'approved') AS reported")->fetch();
 }
 
 function get_site_weekly_events($pdo)
@@ -57,6 +59,7 @@ function get_latest_reviews($pdo)
                         FROM review r
                         JOIN app_user u ON u.user_id = r.user_id
                         JOIN place p ON p.place_id = r.place_id
+                        WHERE r.status = 'approved'
                         ORDER BY r.created_at DESC
                         LIMIT 5")->fetchAll();
 }

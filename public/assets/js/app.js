@@ -215,6 +215,8 @@
             resultsGrid.innerHTML = list.map(cardHTML).join('');
         }
         resultsGrid.setAttribute('aria-busy', 'false');
+        var paging = document.querySelector('nav[aria-label="صفحات النتائج"]');
+        if (paging && filterForm && filterForm.dataset.api) paging.hidden = true;
         updateActiveChips();
         if (window.rgMap) drawMarkers(list);
     }

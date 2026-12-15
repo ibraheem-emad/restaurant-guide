@@ -25,6 +25,7 @@ CREATE TABLE place (
   latitude    DECIMAL(9,6) NOT NULL,
   longitude   DECIMAL(9,6) NOT NULL,
   rating      DECIMAL(2,1),
+  review_count INT NOT NULL DEFAULT 0,
   price_range VARCHAR(255),
   status      ENUM('draft', 'published', 'hidden') NOT NULL DEFAULT 'draft',
   area_id     INT,
@@ -90,7 +91,10 @@ CREATE TABLE review (
   place_id    INT NOT NULL,
   rating      TINYINT NOT NULL,
   comment     TEXT,
+  status      ENUM('approved', 'removed') NOT NULL DEFAULT 'approved',
+  owner_reply TEXT,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME,
   UNIQUE (user_id, place_id),
   FOREIGN KEY (user_id) REFERENCES app_user(user_id) ON DELETE CASCADE,
   FOREIGN KEY (place_id) REFERENCES place(place_id) ON DELETE CASCADE
@@ -99,6 +103,7 @@ CREATE TABLE review (
 CREATE TABLE favorite (
   user_id    INT NOT NULL,
   place_id   INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id, place_id),
   FOREIGN KEY (user_id) REFERENCES app_user(user_id) ON DELETE CASCADE,
   FOREIGN KEY (place_id) REFERENCES place(place_id) ON DELETE CASCADE
@@ -132,6 +137,7 @@ CREATE TABLE review_report (
   user_id    INT NOT NULL,
   reason     VARCHAR(255),
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  resolved_at DATETIME,
   UNIQUE (review_id, user_id),
   FOREIGN KEY (review_id) REFERENCES review(review_id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES app_user(user_id) ON DELETE CASCADE
@@ -143,4 +149,9 @@ CREATE TABLE place_event (
   event_type ENUM('view', 'call', 'map') NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (place_id) REFERENCES place(place_id) ON DELETE CASCADE
+);
+
+CREATE TABLE setting (
+  setting_key   VARCHAR(64) PRIMARY KEY,
+  setting_value VARCHAR(255) NOT NULL
 );
