@@ -275,7 +275,8 @@ function delete_photo($pdo, $photo_id)
 function get_users($pdo)
 {
     return $pdo->query("SELECT u.user_id, u.username, u.email, u.role, u.is_blocked,
-                               GROUP_CONCAT(p.place_name SEPARATOR '، ') AS restaurants
+                               GROUP_CONCAT(p.place_name SEPARATOR '، ') AS restaurants,
+                               MIN(p.place_id) AS place_id
                         FROM app_user u
                         LEFT JOIN place p ON p.owner_id = u.user_id
                         GROUP BY u.user_id
@@ -301,20 +302,16 @@ function set_user_blocked($pdo, $id, $is_blocked)
     $stmt->execute([$is_blocked, $id]);
 }
 
-function create_owner($pdo, $username, $email, $password)
-{
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-
-    $stmt = $pdo->prepare("INSERT INTO app_user (username, email, user_password, role) VALUES (?, ?, ?, 'owner')");
-    $stmt->execute([$username, $email, $hash]);
-
-    return $pdo->lastInsertId();
-}
-
 function set_restaurant_owner($pdo, $place_id, $user_id)
 {
     $stmt = $pdo->prepare("UPDATE place SET owner_id = ? WHERE place_id = ?");
     $stmt->execute([$user_id, $place_id]);
+}
+
+function remove_owner_links($pdo, $user_id)
+{
+    $stmt = $pdo->prepare("UPDATE place SET owner_id = NULL WHERE owner_id = ?");
+    $stmt->execute([$user_id]);
 }
 
 function get_areas($pdo)
@@ -352,16 +349,16 @@ function get_occasions($pdo)
     return $pdo->query("SELECT * FROM occasion ORDER BY occasion_name")->fetchAll();
 }
 
-function add_occasion($pdo, $name)
+function add_occasion($pdo, $name, $icon)
 {
-    $stmt = $pdo->prepare("INSERT INTO occasion (occasion_name) VALUES (?)");
-    $stmt->execute([$name]);
+    $stmt = $pdo->prepare("INSERT INTO occasion (occasion_name, occasion_icon) VALUES (?, ?)");
+    $stmt->execute([$name, $icon]);
 }
 
-function update_occasion($pdo, $id, $name)
+function update_occasion($pdo, $id, $name, $icon)
 {
-    $stmt = $pdo->prepare("UPDATE occasion SET occasion_name = ? WHERE occasion_id = ?");
-    $stmt->execute([$name, $id]);
+    $stmt = $pdo->prepare("UPDATE occasion SET occasion_name = ?, occasion_icon = ? WHERE occasion_id = ?");
+    $stmt->execute([$name, $icon, $id]);
 }
 
 function delete_occasion($pdo, $id)

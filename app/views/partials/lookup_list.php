@@ -67,8 +67,7 @@ $g = $lk['google_key'] ?? null;
                     <div class="mb-2">
                         <label class="form-label" for="lk-new-g"><?= e($lk['google_label']) ?></label>
                         <input class="form-control" type="text" id="lk-new-g" name="<?= $g ?>" dir="ltr">
-                        <div class="form-text">تُستخدم لتعبئة هذا الحقل تلقائياً عند الاستيراد من Google.</div>
-                    </div>
+                        <div class="form-text"><?= e($lk['google_hint'] ?? 'تُستخدم لتعبئة هذا الحقل تلقائياً عند الاستيراد من Google.') ?></div>                    </div>
                 <?php endif; ?>
                 <button class="btn btn-primary btn-icon" type="submit"><?= icon('plus') ?>إضافة</button>
             </form>

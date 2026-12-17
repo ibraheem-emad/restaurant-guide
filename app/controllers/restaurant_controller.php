@@ -109,10 +109,16 @@ function restaurant_page($pdo, $id)
         }
     }
 
+    $all_reviews = get_place_reviews($pdo, $id);
+    $review_pages = max(1, (int) ceil(count($all_reviews) / 10));
+    $review_page = min(max(1, (int) ($_GET['reviews_page'] ?? 1)), $review_pages);
+
     view('restaurant', [
         'title' => $restaurant['place_name'],
         'restaurant' => $restaurant,
-        'reviews' => get_place_reviews($pdo, $id),
+        'reviews' => array_slice($all_reviews, ($review_page - 1) * 10, 10),
+        'review_page' => $review_page,
+        'review_pages' => $review_pages,
         'my_review' => $my_review,
     ]);
 }

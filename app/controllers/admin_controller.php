@@ -776,6 +776,36 @@ function change_role_submit($pdo, $id)
 
     set_user_role($pdo, $id, $role);
 
+    if ($role != 'owner') {
+        remove_owner_links($pdo, $id);
+    }
+
+    redirect('/admin/users?saved=1');
+}
+
+function link_owner_submit($pdo, $id)
+{
+    require_role('admin');
+
+    $user = get_user($pdo, $id);
+    if (!$user || $user['role'] != 'owner') {
+        not_found();
+        return;
+    }
+
+    $place_id = $_POST['place_id'];
+
+    if ($place_id != '' && !get_restaurant_for_edit($pdo, $place_id)) {
+        show_users_page($pdo, 'المطعم غير موجود.');
+        return;
+    }
+
+    remove_owner_links($pdo, $id);
+
+    if ($place_id != '') {
+        set_restaurant_owner($pdo, $place_id, $id);
+    }
+
     redirect('/admin/users?saved=1');
 }
 
@@ -799,40 +829,6 @@ function block_user_submit($pdo, $id)
     } else {
         set_user_blocked($pdo, $id, 1);
     }
-
-    redirect('/admin/users?saved=1');
-}
-
-function create_owner_submit($pdo)
-{
-    require_role('admin');
-
-    $username = trim($_POST['username']);
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
-    $place_id = $_POST['place_id'];
-
-    $error = '';
-
-    if ($username == '') {
-        $error = 'الاسم مطلوب.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'البريد الإلكتروني غير صحيح.';
-    } elseif (strlen($password) < 8) {
-        $error = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.';
-    } elseif (find_user_by_email($pdo, $email)) {
-        $error = 'هذا البريد مستخدم من قبل.';
-    } elseif ($place_id == '') {
-        $error = 'اختر المطعم.';
-    }
-
-    if ($error != '') {
-        show_users_page($pdo, $error);
-        return;
-    }
-
-    $user_id = create_owner($pdo, $username, $email, $password);
-    set_restaurant_owner($pdo, $place_id, $user_id);
 
     redirect('/admin/users?saved=1');
 }
@@ -931,6 +927,7 @@ function add_occasion_submit($pdo)
     require_role('admin');
 
     $name = trim($_POST['occasion_name']);
+    $icon = trim($_POST['occasion_icon']);
 
     $error = '';
 
@@ -938,6 +935,8 @@ function add_occasion_submit($pdo)
         $error = 'الاسم مطلوب.';
     } elseif (occasion_name_taken($pdo, $name, 0)) {
         $error = 'هذه المناسبة موجودة من قبل.';
+    } elseif (mb_strlen($icon) > 8) {
+        $error = 'الرمز طويل، اكتب إيموجي واحد فقط.';
     }
 
     if ($error != '') {
@@ -945,7 +944,7 @@ function add_occasion_submit($pdo)
         return;
     }
 
-    add_occasion($pdo, $name);
+    add_occasion($pdo, $name, $icon);
 
     redirect('/admin/occasions?saved=1');
 }
@@ -955,6 +954,7 @@ function edit_occasion_submit($pdo, $id)
     require_role('admin');
 
     $name = trim($_POST['occasion_name']);
+    $icon = trim($_POST['occasion_icon']);
 
     $error = '';
 
@@ -962,6 +962,8 @@ function edit_occasion_submit($pdo, $id)
         $error = 'الاسم مطلوب.';
     } elseif (occasion_name_taken($pdo, $name, $id)) {
         $error = 'هذه المناسبة موجودة من قبل.';
+    } elseif (mb_strlen($icon) > 8) {
+        $error = 'الرمز طويل، اكتب إيموجي واحد فقط.';
     }
 
     if ($error != '') {
@@ -969,8 +971,7 @@ function edit_occasion_submit($pdo, $id)
         return;
     }
 
-    update_occasion($pdo, $id, $name);
-
+    update_occasion($pdo, $id, $name, $icon);
     redirect('/admin/occasions?saved=1');
 }
 

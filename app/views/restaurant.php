@@ -1,15 +1,5 @@
 <?php
-/*
- * Restaurant page  ·  URL: /restaurant/{id}   (optional ?dish=... highlights a menu item from dish search)
- * Data: $restaurant with
- *   place_id, place_name, phone_number, latitude, longitude, rating, price_range|price_level, is_open,
- *   categories [names], attributes [names] OR amenities {group_name: [names]}, hours {day: {open_time, close_time}},
- *   menu {section: [{meal_name, price, description?, is_available?}]},
- *   optional: area_name, address, description, website, google_maps_url, google_rating, google_rating_count,
- *             review_count, occasions [names], photos [{file_name, is_cover}], is_favorite
- * Optional: $reviews [{review_id, user_id, username, rating, comment, created_at, owner_reply, owner_reply_at}],
- *           $my_review (same shape or null), $similar [card fields]
- */
+
 $r = $restaurant;
 $id = (int) $r['place_id'];
 $logged_in = isset($_SESSION['user_id']);
@@ -18,7 +8,7 @@ $photos = $r['photos'] ?? [];
 usort($photos, fn($a, $b) => ($b['is_cover'] ?? 0) <=> ($a['is_cover'] ?? 0));
 $map_link = $r['google_maps_url'] ?? ('https://www.google.com/maps/search/?api=1&query=' . $r['latitude'] . ',' . $r['longitude']);
 $today = (int) date('w');
-$reviews = $reviews ?? null;      // null = reviews backend not connected yet
+$reviews = $reviews ?? null;
 $my_review = $my_review ?? null;
 $dish = trim($_GET['dish'] ?? '');
 $amenities = $r['amenities'] ?? (!empty($r['attributes']) ? ['المميزات' => $r['attributes']] : []);
@@ -208,6 +198,17 @@ $use_map = true;
                         <?php endif; ?>
                     </article>
                 <?php endforeach; ?>
+                <?php if (($review_pages ?? 1) > 1): ?>
+                    <nav class="mt-3" aria-label="صفحات التقييمات">
+                        <ul class="pagination pagination-sm justify-content-center mb-0">
+                            <?php for ($p = 1; $p <= $review_pages; $p++): ?>
+                                <li class="page-item<?= $p == $review_page ? ' active' : '' ?>">
+                                    <a class="page-link" href="?reviews_page=<?= $p ?>#reviews"<?= $p == $review_page ? ' aria-current="page"' : '' ?>><?= $p ?></a>
+                                </li>
+                            <?php endfor; ?>
+                        </ul>
+                    </nav>
+                <?php endif; ?>
             <?php endif; ?>
         </section>
     </div>
@@ -278,7 +279,7 @@ $use_map = true;
     </section>
 <?php endif; ?>
 
-<!-- phone: call and directions always reachable -->
+<!-- phone -->
 <div class="rg-sticky-actions">
     <?php if (!empty($r['phone_number'])): ?>
         <a class="btn btn-primary btn-icon" href="tel:<?= e($r['phone_number']) ?>" data-beacon="<?= url('/event/call/' . $id) ?>"><?= icon('phone') ?>اتصال</a>

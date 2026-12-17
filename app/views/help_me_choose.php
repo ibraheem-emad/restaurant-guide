@@ -8,7 +8,6 @@
 $occasions = $occasions ?? [];
 $cuisines = $cuisines ?? [];
 $attributes = $attributes ?? [];
-$occasion_icons = ['عائلة' => '👨‍👩‍👧', 'أصدقاء' => '🎉', 'اجتماع عمل' => '💼', 'مناسبة خاصة' => '💍', 'موعد' => '🕯️', 'وجبة سريعة' => '⚡', 'وحدي' => '🙂'];
 ?>
 <div class="rg-wizard">
     <div class="text-center mb-4">
@@ -32,7 +31,7 @@ $occasion_icons = ['عائلة' => '👨‍👩‍👧', 'أصدقاء' => '🎉
                 <?php foreach ($occasions as $o): $oid = (int) $o['occasion_id']; ?>
                     <div class="rg-option">
                         <input type="radio" name="occasion" id="w-occ-<?= $oid ?>" value="<?= $oid ?>">
-                        <label for="w-occ-<?= $oid ?>"><span class="ico" aria-hidden="true"><?= $occasion_icons[$o['occasion_name']] ?? '🍽️' ?></span><?= e($o['occasion_name']) ?></label>
+                        <label for="w-occ-<?= $oid ?>"><span class="ico" aria-hidden="true"><?= ($o['occasion_icon'] ?? '') != '' ? e($o['occasion_icon']) : '🍽️' ?></span><?= e($o['occasion_name']) ?></label>
                     </div>
                 <?php endforeach; ?>
                 <div class="rg-option">

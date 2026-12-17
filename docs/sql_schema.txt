@@ -1,5 +1,5 @@
 DROP DATABASE IF EXISTS restaurant_guide;
-CREATE DATABASE restaurant_guide;
+CREATE DATABASE restaurant_guide CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE restaurant_guide;
 
 CREATE TABLE app_user(
@@ -114,7 +114,8 @@ CREATE TABLE favorite (
 
 CREATE TABLE occasion (
   occasion_id   INT AUTO_INCREMENT PRIMARY KEY,
-  occasion_name VARCHAR(255) NOT NULL UNIQUE
+  occasion_name VARCHAR(255) NOT NULL UNIQUE,
+  occasion_icon VARCHAR(16)
 );
 
 CREATE TABLE place_occasion (

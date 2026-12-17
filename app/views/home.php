@@ -4,7 +4,6 @@
  * Data: $cuisines [{category_id, category_name}], $top_restaurants [card fields, see page contract],
  *       $occasions [{occasion_id, occasion_name}] (optional)
  */
-$occasion_icons = ['عائلة' => '👨‍👩‍👧', 'أصدقاء' => '🎉', 'اجتماع عمل' => '💼', 'مناسبة خاصة' => '💍', 'موعد' => '🕯️', 'وجبة سريعة' => '⚡'];
 ?>
 <section class="rg-hero">
     <div class="row align-items-center">
@@ -48,7 +47,7 @@ $occasion_icons = ['عائلة' => '👨‍👩‍👧', 'أصدقاء' => '🎉
             <?php foreach ($occasions as $o): ?>
                 <div class="col-6 col-md-3">
                     <a class="rg-panel d-flex align-items-center gap-3 text-decoration-none text-body mb-0 h-100" href="<?= url('/restaurants?occasion[]=' . (int) $o['occasion_id']) ?>">
-                        <span class="fs-2" aria-hidden="true"><?= $occasion_icons[$o['occasion_name']] ?? '🍽️' ?></span>
+                        <span class="fs-2" aria-hidden="true"><?= ($o['occasion_icon'] ?? '') != '' ? e($o['occasion_icon']) : '🍽️' ?></span>
                         <span class="fw-600"><?= e($o['occasion_name']) ?></span>
                     </a>
                 </div>

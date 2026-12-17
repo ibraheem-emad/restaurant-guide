@@ -19,11 +19,11 @@ INSERT INTO area (area_name) VALUES
 ('نابلس'),
 ('بيت لحم');
 
-INSERT INTO occasion (occasion_name) VALUES
-('عائلة'),
-('أصدقاء'),
-('اجتماع عمل'),
-('مناسبة خاصة');
+INSERT INTO occasion (occasion_name, occasion_icon) VALUES
+('عائلة', '👨‍👩‍👧'),
+('أصدقاء', '🎉'),
+('اجتماع عمل', '💼'),
+('مناسبة خاصة', '💍');
 
 INSERT INTO place (place_name, phone_number, latitude, longitude, rating, review_count, price_range, status, area_id, description) VALUES
 ('مشاوي الريف', '0590000001', 31.903800, 35.203400, 4.5, 2, 'medium', 'published', 1, 'مشاوي على الفحم وجلسات خارجية، مناسب للعائلات والأصدقاء.'),

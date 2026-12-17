@@ -15,7 +15,6 @@ $shown = array_filter($users, function ($u) use ($q, $role_filter) {
         <h1>المستخدمون</h1>
         <div class="text-muted small"><?= count($users) ?> حساب</div>
     </div>
-    <a class="btn btn-primary btn-icon" href="#new-owner"><?= icon('plus') ?>حساب صاحب مطعم</a>
 </div>
 
 <?php flash_alerts(['saved' => 'تم الحفظ.']); ?>
@@ -57,7 +56,23 @@ $shown = array_filter($users, function ($u) use ($q, $role_filter) {
                         </form>
                     <?php endif; ?>
                 </td>
-                <td><?= $user['restaurants'] ? e($user['restaurants']) : '<span class="text-muted">—</span>' ?></td>
+                <td>
+                    <?php if ($user['role'] == 'owner'): ?>
+                        <form class="d-flex gap-1" method="post" action="<?= url('/admin/link-owner/' . $uid) ?>">
+                            <?= csrf_field() ?>
+                            <label class="visually-hidden" for="place-<?= $uid ?>">مطعم <?= e($user['username']) ?></label>
+                            <select class="form-select form-select-sm w-auto" id="place-<?= $uid ?>" name="place_id">
+                                <option value="">— بدون مطعم —</option>
+                                <?php foreach ($restaurants as $r): ?>
+                                    <option value="<?= (int) $r['place_id'] ?>" <?= $user['place_id'] == $r['place_id'] ? 'selected' : '' ?>><?= e($r['place_name']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary" type="submit">ربط</button>
+                        </form>
+                    <?php else: ?>
+                        <span class="text-muted">—</span>
+                    <?php endif; ?>
+                </td>
                 <td><?= $user['is_blocked'] ? '<span class="status-pill" style="background:#fde8e8;color:#b91c1c">محظور</span>' : '<span class="status-pill status-published">نشط</span>' ?></td>
                 <td class="text-start">
                     <?php if (!$me): ?>
@@ -76,36 +91,3 @@ $shown = array_filter($users, function ($u) use ($q, $role_filter) {
         </tbody>
     </table>
 </div>
-
-<section class="rg-panel" id="new-owner" aria-labelledby="new-owner-title">
-    <h2 class="h6" id="new-owner-title">إنشاء حساب صاحب مطعم</h2>
-    <p class="text-muted small">فقط المدير ينشئ حسابات أصحاب المطاعم ويربط كل حساب بمطعم واحد.</p>
-    <form method="post" action="<?= url('/admin/users') ?>">
-        <?= csrf_field() ?>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label" for="username">الاسم</label>
-                <input class="form-control" type="text" id="username" name="username" required>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="email">البريد الإلكتروني</label>
-                <input class="form-control" type="email" id="email" name="email" dir="ltr" required>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="password">كلمة المرور</label>
-                <input class="form-control" type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
-                <div class="form-text">8 أحرف على الأقل. أرسلها لصاحب المطعم بطريقة آمنة.</div>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="place_id">المطعم</label>
-                <select class="form-select" id="place_id" name="place_id" required>
-                    <option value="">اختر مطعماً</option>
-                    <?php foreach ($restaurants as $r): ?>
-                        <option value="<?= (int) $r['place_id'] ?>"><?= e($r['place_name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-        </div>
-        <button class="btn btn-primary mt-3" type="submit">إنشاء الحساب</button>
-    </form>
-</section>
